@@ -602,6 +602,41 @@ item_table: Dict[str, ItemData] = {
         quantity= 5
     ),
 
+    "Weapon Jam": ItemData(
+        name = "ap_trp_weaponJam",
+        classification = ItemClassification.trap,
+        category = ItemCategory.TRAP,
+        quantity= 5
+    ),
+
+    "Leg Lock": ItemData(
+        name = "ap_trp_legLock",
+        classification = ItemClassification.trap,
+        category = ItemCategory.TRAP,
+        quantity= 5
+    ),
+
+    "RAM Leak": ItemData(
+        name = "ap_trp_ramLeak",
+        classification = ItemClassification.trap,
+        category = ItemCategory.TRAP,
+        quantity= 5
+    ),
+
+    "Arasaka Tax": ItemData(
+        name = "ap_trp_arasakaTax",
+        classification = ItemClassification.trap,
+        category = ItemCategory.TRAP,
+        quantity= 5
+    ),
+
+    "Metro Strike": ItemData(
+        name = "ap_trp_metroStrike",
+        classification = ItemClassification.trap,
+        category = ItemCategory.TRAP,
+        quantity= 5
+    ),
+
     # ===== EVENT ITEMS =====
     # Event items don't have codes (code=None) and are used for internal logic
     # They're placed at event locations and never go into the item pool

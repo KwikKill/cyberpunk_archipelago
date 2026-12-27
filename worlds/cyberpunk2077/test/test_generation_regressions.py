@@ -266,7 +266,7 @@ class TestItemPoolParityAndOverflow(unittest.TestCase):
 
                 if label == "pl_only_trap5":
                     trap_count = sum(1 for name in pool_names if item_table[name].category == ItemCategory.TRAP)
-                    self.assertEqual(trap_count, 15)
+                    self.assertEqual(trap_count, min(5 * len(TRAP_ITEM_NAMES), total_locations))
                 elif label == "pl_only_weapon_passes":
                     self.assertIn("Pistol Weapon Pass", pool_names)
                     self.assertIn("Rifle Weapon Pass", pool_names)

@@ -19,6 +19,10 @@ public class APTrapSystem extends ScriptableSystem {
             APTrapSystem.ApplyDrunkEffect();
             return;
         }
+        let delayedTraps: ref<APDelayedTrapSystem> = GameInstance.GetScriptableSystemsContainer(GetGameInstance()).Get(n"Archipelago.APDelayedTrapSystem") as APDelayedTrapSystem;
+        if !IsDefined(delayedTraps) || !delayedTraps.QueueTrap(trap) {
+            APLogger.LogWarning(s"Trap not handled: \(trap)");
+        }
     }
 
     public static func ApplyDrunkEffect() -> Void {
