@@ -492,7 +492,6 @@ public class TCPClient extends ScriptableService {
             // Drain server-checked locations (e.g. from Connected/RoomUpdate/!collect) into FactsDB.
             if IsDefined(questSystem) {
                 let checkedPolled: Int32 = 0;
-                let anyCheckedResolved: Bool = false;
                 while checkedPolled < 256 {
                     let checkedWireId: Int64 = AP_PollCheckedLocation();
                     if checkedWireId < 0l {
@@ -501,15 +500,8 @@ public class TCPClient extends ScriptableService {
                     checkedPolled += 1;
                     let resolvedLocId: String = APArchipelagoIdMappings.ResolveLocationIdFromAddress(checkedWireId);
                     if StrLen(resolvedLocId) > 0 {
-                        let factName: CName = StringToName(s"ap_\(resolvedLocId)");
-                        if questSystem.GetFact(factName) < 1 {
-                            questSystem.SetFact(factName, 1);
-                        }
-                        anyCheckedResolved = true;
+                        APQuestLocationLookup.MarkCheckedByServer(questSystem, resolvedLocId);
                     }
-                }
-                if anyCheckedResolved {
-                    APQuestLocationLookup.TrySendGoalCompletion(questSystem, this);
                 }
             }
         }
