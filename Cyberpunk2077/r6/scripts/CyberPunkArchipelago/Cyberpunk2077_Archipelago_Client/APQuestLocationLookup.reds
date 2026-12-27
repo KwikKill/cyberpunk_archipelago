@@ -97,9 +97,31 @@ public class APQuestLocationLookup {
         return APArchipelagoIdMappings.ResolveLocationAddress(locationId) >= 0l;
     }
 
+    // The server can mark a location as checked without this player completing it, for example
+    // when another player collects the item it holds. ap_<locationId> is set in that case too, so
+    // ap_remote_<locationId> tells the two apart: only checks completed in game count for the goal.
+    public static func GetRemoteCheckFact(locationId: String) -> CName {
+        return StringToName(s"ap_remote_\(locationId)");
+    }
+
+    public static func MarkCheckedByServer(questSystem: ref<QuestsSystem>, locationId: String) -> Void {
+        let factName: CName = StringToName(s"ap_\(locationId)");
+        // Already set means completed in this save, or marked by an earlier update.
+        if questSystem.GetFact(factName) >= 1 {
+            return;
+        }
+        questSystem.SetFact(factName, 1);
+        questSystem.SetFact(APQuestLocationLookup.GetRemoteCheckFact(locationId), 1);
+    }
+
+    private static func IsCompletedInGame(questSystem: ref<QuestsSystem>, locationId: String) -> Bool {
+        return questSystem.GetFact(StringToName(s"ap_\(locationId)")) >= 1
+            && questSystem.GetFact(APQuestLocationLookup.GetRemoteCheckFact(locationId)) < 1;
+    }
+
     // Check whether all required conditions for the player's configured completion goal are satisfied.
     public static func IsGoalCompleted(questSystem: ref<QuestsSystem>, gameState: ref<APGameState>) -> Bool {
-        if !IsDefined(questSystem) || questSystem.GetFact(n"ap_q201_heir") < 1 {
+        if !IsDefined(questSystem) || !APQuestLocationLookup.IsCompletedInGame(questSystem, "q201_heir") {
             return false;
         }
 
@@ -108,7 +130,7 @@ public class APQuestLocationLookup {
             let i: Int32 = 0;
             while i < ArraySize(baseSideQuests) {
                 let sqId: String = baseSideQuests[i];
-                if questSystem.GetFact(StringToName(s"ap_\(sqId)")) < 1 {
+                if !APQuestLocationLookup.IsCompletedInGame(questSystem, sqId) {
                     return false;
                 }
                 i += 1;
@@ -119,7 +141,7 @@ public class APQuestLocationLookup {
                 let j: Int32 = 0;
                 while j < ArraySize(dlcSideQuests) {
                     let dlcSqId: String = dlcSideQuests[j];
-                    if questSystem.GetFact(StringToName(s"ap_\(dlcSqId)")) < 1 {
+                    if !APQuestLocationLookup.IsCompletedInGame(questSystem, dlcSqId) {
                         return false;
                     }
                     j += 1;
@@ -180,6 +202,12 @@ public class APQuestLocationLookup {
 
         let factName: CName = StringToName(s"ap_\(locationId)");
         if questSystem.GetFact(factName) >= 1 {
+            // The server already has this check, but completing it in game can still finish the goal.
+            let remoteFact: CName = APQuestLocationLookup.GetRemoteCheckFact(locationId);
+            if questSystem.GetFact(remoteFact) >= 1 {
+                questSystem.SetFact(remoteFact, 0);
+                APQuestLocationLookup.TrySendGoalCompletion(questSystem, tcpService);
+            }
             return;
         }
 
